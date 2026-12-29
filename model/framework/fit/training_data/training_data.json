@@ -1,0 +1,60 @@
+{
+  "eos_id": "eos7l5m",
+  "slug": "efflux-gram-negative",
+  "task": "Annotation",
+  "subtask": "Activity prediction",
+  "status": "extracted",
+  "caveat": "Ersilia built both tables from the El Zahed 2021 screen. effluxed_rank was trained on efflux-dependent hits plus a random sample of inactives: 10% active, against 1.6% in the source table.",
+  "licence_note": "No licence was found for the screening data. El Zahed et al. 2021 (Antimicrobial Agents and Chemotherapy) is free to read in PubMed Central (PMC8097452) but has no open licence. The BSD-3-Clause licence of the authors' repository (sfrench007/serf) covers their code. It also holds the primary screen with structures (dataset/finalData_out.tsv, 363 MB, added in 2024), with no terms for the data.",
+  "label_origin": "measured",
+  "negatives": "measured",
+  "training_subset": "full",
+  "data_match": "exact",
+  "endpoints": [
+    {
+      "name": "pumped_rank",
+      "status": "extracted",
+      "file": "data/pumped_rank.csv",
+      "n_rows": 1465,
+      "n_positives": 1061,
+      "label_type": "binary",
+      "label_rule": "1 = pumped: EC50 below 5 uM in the tolC efflux mutant and above 50 uM in wild-type E. coli; 0 = non-pumped: EC50 changes 2-fold or less between the two strains",
+      "n_excluded": 0,
+      "n_dropped": 10,
+      "n_unparseable_smiles": 0,
+      "source": "https://github.com/ersilia-os/eos7l5m/blob/2c066f0be1c1d4619ba1cf283bd43b1568aa4504/model/framework/fit/data/elzahed_pumped_vs_nonpumped_standard.csv",
+      "source_key": "columns st_smiles and pumped",
+      "former_name": "pumped_proba",
+      "data_license": "NOASSERTION",
+      "data_license_basis": "unrecorded",
+      "confidence": "high",
+      "evidence": "fit/src/01_fit_oof.py (eosvc) reads this file and trains the final model on all of it; model/checkpoints/pump/metadata.json gives 1465 compounds and 1061 actives. Class meaning from model request ersilia-os/ersilia#1792 and from the two source tables: all 1067 pumped compounds are positives of the efflux table, 407 of 408 non-pumped are absent from it. Cut-offs: the paper (https://doi.org/10.1128/AAC.01925-20, PMC8097452), as read during the review of this record.",
+      "note": "The output is a rank of the model score against the Ersilia reference library, not the 0/1 label. Ersilia standardised the SMILES (fit/src/data_analysis.py). Its source table has 1475 rows; the 10 not kept are those with a SMILES written with [N+3]. 9 rows repeat an earlier SMILES with the same label. Descriptors: CheMeleon (eos9o72), CLAMP (eos3l5f) and Morgan fingerprints."
+    },
+    {
+      "name": "effluxed_rank",
+      "status": "extracted",
+      "file": "data/effluxed_rank.csv",
+      "n_rows": 37470,
+      "n_positives": 3747,
+      "label_type": "binary",
+      "label_rule": "1 = efflux-dependent active: inhibits growth of the tolC efflux mutant (3 standard deviations below the mean) with little activity in wild-type E. coli at 50 uM; 0 = inactive",
+      "n_excluded": 0,
+      "n_dropped": 196884,
+      "n_unparseable_smiles": 0,
+      "source": "https://github.com/ersilia-os/eos7l5m/blob/2c066f0be1c1d4619ba1cf283bd43b1568aa4504/model/framework/fit/data/elzahed_efflux_dependent_subset.csv",
+      "source_key": "columns st_smiles and efflux_dependent_active",
+      "former_name": "effluxed_proba",
+      "data_license": "NOASSERTION",
+      "data_license_basis": "unrecorded",
+      "confidence": "high",
+      "evidence": "fit/src/01_fit_oof.py (eosvc) reads this file and trains the final model on all of it; model/checkpoints/efflux/metadata.json gives 37470 compounds and 3747 actives. fit/src/data_analysis.py shows how it was sampled. Class meaning from model request ersilia-os/ersilia#1792. Cut-offs: the paper (https://doi.org/10.1128/AAC.01925-20, PMC8097452), as read during the review of this record.",
+      "note": "Ersilia built this table from 234,354 rows (3764 positives): it kept the positives and a random sample (seed 42) of inactives, nine per positive, so 10% are active against 1.6% in the source table. The 196,884 rows dropped are 196,867 inactives (almost all not sampled) and 17 positives; SMILES written with [N+3] were not kept. SMILES are standardised by Ersilia. 28 rows repeat an earlier SMILES with the same label. 1057 SMILES are also in the pumped file, all but one with label 1 in both. The output is a rank against the Ersilia reference library. Descriptors: CheMeleon (eos9o72), CLAMP (eos3l5f) and RDKit physicochemical descriptors."
+    }
+  ],
+  "migration": {
+    "from": "October 2026 collection record (README, manifest.csv and coverage.csv)",
+    "collected": "October 2026",
+    "converted": "2026-12-28"
+  }
+}
